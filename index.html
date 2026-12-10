@@ -971,12 +971,13 @@ function vrInput(dt){const ses=renderer.xr.getSession();if(!ses)return;
     const press=(i,fn)=>{const d=!!(gp.buttons[i]&&gp.buttons[i].pressed),k=h+i;if(d&&!vrPrev[k])fn();vrPrev[k]=d};
     if(h==='right'){press(4,()=>goLevel((levelOf(P.y)+1)%3));press(5,()=>setStyle((style+1)%3))}
     if(h==='left'){press(4,()=>{const i=VR_TIMES.findIndex(t=>t>todTarget+.1);setTod(VR_TIMES[i<0?0:i])});press(5,()=>setPool(!poolOn))}}}
-async function enterVR(){try{if(mode!=='walk')setMode('walk');$('start').style.display='none';
+async function enterVR(){if(location.protocol==='file:'||!window.isSecureContext){alert('VR only works when this page is opened from its https:// web address, not from a downloaded file.');return}
+  try{if(mode!=='walk')setMode('walk');$('start').style.display='none';
     const ses=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
     camera.position.set(0,0,0);camera.rotation.set(0,0,0);P.pitch=0;
     await renderer.xr.setSession(ses);vrOn=true;try{if(renderer.xr.setFoveation)renderer.xr.setFoveation(1)}catch(e){}
     ses.addEventListener('end',()=>{vrOn=false;joy.x=joy.y=0;rig.position.set(0,0,0);rig.rotation.set(0,0,0);camera.fov=70;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)})}
-  catch(e){alert('VR could not be started: '+e.message)}}
+  catch(e){alert('VR could not be started: '+e.message+'\n\nOpen the tour from its https:// web address in the headset browser and allow VR access when asked.')}}
 if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)return;$('bVR').style.display=$('bStartVR').style.display='';
   $('wHint').innerHTML='In VR: <b>left stick</b> walks, <b>right stick</b> turns. <b>A</b> next floor · <b>B</b> style · <b>X</b> time of day · <b>Y</b> pool.';applyVis()}).catch(()=>{});
 $('bVR').onclick=enterVR;$('bStartVR').onclick=enterVR;
